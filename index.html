@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; media-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+  <title>Room Four · ASL notice review</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3.8c0-1.3 1.3-2 2.4-1.4L21 10.6c1 .6 1 2.2 0 2.8L7.4 21.6C6.3 22.2 5 21.5 5 20.2Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M3 19V6h7l2 3h9v10H3Zm0-6h18"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.6 2.1c-1.3 1-1.9 1-1.9 2.3m0 3.2v.1"/></symbol>
+  <symbol id="upRight" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4Zm9-9 4 4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.2v5.5m0 3.4v.1"/></symbol>
+  <symbol id="yes" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+</svg>
+<header>
+  <div class="wrap nav">
+    <div class="word"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="currentColor" rx="12"/><path d="M9 10h9v9H9zm13 0h9v9h-9zM9 22h9v9H9z" fill="#bee3d6"/><path d="m22 26 3.8 3.8L32 22" fill="none" stroke="#ffcf7e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Room Four</div>
+    <span class="subhead">ASL notice review</span>
+    <button id="how" class="plain"><svg><use href="#question"/></svg>How it works</button>
+    <button id="import" class="border"><svg><use href="#open"/></svg>Open record</button>
+    <input type="file" id="record" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main class="wrap">
+  <p class="error" id="error" role="alert" hidden></p>
+  <section class="heading" aria-label="Choose an event">
+    <div>
+      <p class="label" id="kind">Example event</p>
+      <h1><label><span id="title">Book club</span><svg aria-hidden="true"><use href="#down"/></svg>
+        <select id="event" aria-label="Choose an event"><option>Book club</option><option>Art class</option></select>
+      </label></h1>
+    </div>
+    <div id="drafts" class="toggle" role="group" aria-label="Signing drafts"></div>
+    <button id="notice" class="primary">View text notice<svg><use href="#upRight"/></svg></button>
+  </section>
+  <div class="layout">
+    <section aria-label="Signed draft and original wording">
+      <div class="screen" id="screen">
+        <video id="video" muted playsinline preload="auto" aria-label="Unverified AI-generated signing draft. See the original message below."></video>
+        <div class="controls">
+          <button class="plain square" id="run" aria-label="Play"><svg><use href="#play"/></svg></button>
+          <output id="time" aria-hidden="true">0:00</output>
+          <input type="range" min="0" max="8" step="0.01" value="0" aria-label="Video position" id="seek">
+          <label class="speed"><span id="multiplier">1×</span>
+            <select aria-label="Playback speed" id="speed">
+              <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+            </select>
+          </label>
+          <button id="expandView" class="plain square" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+        </div>
+      </div>
+      <div class="source">
+        <h2 class="label">Message sent to Sign-Speak</h2>
+        <p id="script"></p>
+        <div class="meta"><span id="model"></span><span id="duration"></span></div>
+      </div>
+    </section>
+    <section class="report" aria-labelledby="result">
+      <div class="verdict" id="verdict" role="status">
+        <div id="badge"><svg><use href="#alert"/></svg></div>
+        <div><h2 id="result"></h2><p id="reason"></p></div>
+      </div>
+      <div class="line header">
+        <h2>Schedule check</h2>
+        <button class="quiet plain" id="editNotice"><svg><use href="#edit"/></svg>Edit details</button>
+      </div>
+      <p id="modified" hidden>The notice changed. You are comparing the same video against new details. <button id="restore" class="link">Reset</button></p>
+      <table>
+        <caption class="sr">Compare the notice with two English readings of the signed draft. Choose a row to replay it.</caption>
+        <thead><tr><th scope="col">Detail</th><th scope="col">Notice</th><th scope="col">Glance</th><th scope="col">View</th></tr></thead>
+        <tbody id="facts"></tbody>
+      </table>
+      <div class="hint"><span id="cue" role="status">Select any detail to replay the matching passage.</span></div>
+      <div class="transcript">
+        <div class="line">
+          <h2>IRIS 5 readback</h2>
+          <div id="models" role="group" class="toggle small" aria-label="Recognition model">
+            <button aria-pressed="true">Glance</button><button aria-pressed="false">View</button>
+          </div>
+        </div>
+        <p id="reading" aria-live="polite"></p>
+      </div>
+      <div class="bottom"><p>Ask a fluent ASL reviewer to check the video before sharing it.</p>
+        <button class="border" id="notes"><svg><use href="#download"/></svg>Review notes</button>
+      </div>
+    </section>
+  </div>
+  <footer>Offline demo <span>·</span> Synthetic signing by Sign-Speak <span>·</span> No uploads from this page</footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="line"><p class="label">Text notice</p><button class="plain square" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <h2 id="sheetTitle"></h2>
+  <div class="when" id="when"></div>
+  <p id="where"></p>
+  <p id="noticeType"></p>
+  <button id="save" class="primary"><svg><use href="#download"/></svg>Save text notice</button>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="line"><h2 id="helpTitle">How it works</h2><button class="plain square" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>Compare event details before sharing an AI-generated American Sign Language notice. The four example clips are real Sign-Speak outputs for fictional events.</p>
+  <ol>
+    <li>Sign-Speak generates an ASL avatar video from each message.</li>
+    <li>IRIS 5 Glance and View each translate the same video back to English without a hint.</li>
+    <li>Room Four checks both readings against the organizer’s weekday, time, venue and room. It flags conflicts, ambiguous phrases and gaps. Choose a detail to replay that part.</li>
+  </ol>
+  <p>Readbacks can be wrong even when they agree. Room Four cannot evaluate signing quality. It keeps the draft in review and only exports the original text details and reviewer notes.</p>
+  <p>Change a detail to test a last-minute move. Editing does not regenerate video. To review a new clip, run <code>capture.py</code> separately with your own API access and open its JSON file here.</p>
+  <button data-close class="primary">Back to review</button>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+  <div class="line"><h2 id="editTitle">Change notice details</h2><button class="plain square" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>Check whether the existing video still fits a revised schedule. Your changes stay in this tab.</p>
+  <form id="change">
+    <label>Weekday<select id="day"></select></label><label>Local time<input id="hour" type="time" required></label>
+    <label>Place<select id="place"></select></label><label>Room<input id="room" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,3}" maxlength="4" required></label>
+    <button class="primary" type="submit">Compare with draft</button>
+  </form>
+</dialog>
+<script src="facts.js"></script>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

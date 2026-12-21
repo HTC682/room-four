@@ -1,0 +1,10 @@
+{
+  "event": {
+    "name": "Art class",
+    "day": "Saturday",
+    "time": "14:00",
+    "place": "Library",
+    "room": "5"
+  },
+  "script": "The art class meets this Saturday at 2 PM. Come to the library, room number 5."
+}
